@@ -15,7 +15,7 @@
 @media(max-width:640px){.mentor-content{grid-template-columns:minmax(0,1fr);padding:9px 10px 9px 12px;min-height:0}.mentor-buttons{flex-direction:row;justify-content:space-between}.mentor-portrait{width:min(44vw,37vh,230px);right:7px}.mentor p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.mentor-portrait{animation:none}}
 .mentor-skip[hidden]{display:none}
-.shop-tip{position:absolute;z-index:2;top:31%;right:12px;width:min(278px,70%);display:grid;grid-template-columns:37px minmax(0,1fr);align-items:start;gap:9px;padding:10px 12px;color:#293449;background:#fff2d9;border:1px solid #857d6b;border-left:3px solid #5b8072;border-radius:6px;box-shadow:0 3px 8px #1f263542;font-size:clamp(12px,2.1vw,14px);line-height:1.35;pointer-events:none;animation:tip-in .26s ease-out}
+.shop-tip{position:absolute;z-index:2;top:31%;right:12px;width:min(278px,70%);display:grid;grid-template-columns:37px minmax(0,1fr);align-items:start;gap:9px;padding:10px 12px;color:#293449;background:rgba(255,242,217,.79);border:1px solid #857d6b;border-left:3px solid #5b8072;border-radius:6px;box-shadow:0 3px 8px #1f263542;font-size:clamp(12px,2.1vw,14px);line-height:1.35;pointer-events:none;animation:tip-in .26s ease-out}
 .shop-tip[data-side="left"]{left:12px;right:auto}
 .shop-tip[hidden]{display:none}
 .shop-tip img{width:37px;height:37px;border:1px solid #688177;border-radius:4px;image-rendering:pixelated}
@@ -51,6 +51,57 @@
 .shift-curtain[hidden]{display:none}
 .shift-title{margin:0;font-size:clamp(46px,11vw,120px);letter-spacing:-.06em;line-height:1;text-align:center;text-shadow:0 5px #0f1726}
 @media(max-width:420px){.pack-design form{grid-template-columns:96px minmax(0,1fr);gap:8px}}
+dialog.shift-results {
+  position:fixed;inset:0;z-index:12;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:16px;border:0;display:grid;place-items:center;
+  color:#fff0d4;background:#141c2cbb;overflow:auto;
+}
+dialog.shift-results:not([open]) {display:none;}
+dialog.shift-results::backdrop {background:transparent;}
+body:has(.shift-results[open]) :is(.bar,.actions,.hint) {visibility:hidden;}
+.results-opening-stock {margin:2px 0 0;color:#c2d4c7;font-size:12px;}
+.results-panel {
+  width:min(600px,100%);background:#24363d;color:#fff0d4;
+  border:2px solid #718a7e;border-radius:8px;
+  box-shadow:0 6px #101f2a,0 0 0 3px #162330;
+  padding:clamp(16px,3vw,26px);
+}
+.results-title {
+  border-bottom:1px solid #637d72;padding-bottom:12px;
+  display:flex;align-items:end;justify-content:space-between;gap:12px;
+}
+.results-title small {font-size:11px;font-weight:700;letter-spacing:.06em;color:#a6c4b1;}
+.results-title h2 {margin:3px 0 0;font-size:clamp(26px,4vw,36px);line-height:1.04;}
+.results-format {margin:0 0 2px;color:#c9dccb;font-size:14px;max-width:45%;text-align:right;}
+.results-output {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+  background:#fff1d7;border:2px double #6c8376;border-radius:4px;
+  color:#28363d;padding:11px 15px;margin-top:12px;
+}
+.results-output h3 {grid-column:span 2;margin:0;font-size:13px;color:#436458;}
+.results-output div + div {border-left:1px solid #c9c6a9;padding-left:14px;}
+.results-output strong {display:block;font-size:clamp(23px,5vw,36px);line-height:1.04;font-variant-numeric:tabular-nums;}
+.results-output span {font-size:12px;}
+.results-materials {width:100%;margin-top:11px;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;}
+.results-materials th,.results-materials td {text-align:right;padding:8px 6px;white-space:nowrap;}
+.results-materials th:first-child {text-align:left;padding-left:0;}
+.results-materials thead th {font-size:11px;color:#bbd2c2;font-weight:700;}
+.results-materials tbody tr {border-top:1px solid #536a62;}
+.results-materials td:last-child {color:#ffd689;font-weight:750;}
+.results-settlement {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0;gap:7px;}
+.results-settlement div {background:#32454b;border:1px solid #596f68;border-radius:4px;padding:8px 9px;}
+.results-settlement dt {font-size:11px;color:#d0dbd0;}
+.results-settlement dd {margin:3px 0 0;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;}
+.results-settlement .deduction {color:#ffb1a3;}
+.results-footer {display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #637d72;padding-top:12px;}
+.results-footer span {font-size:13px;color:#c6d6c9;}
+.results-footer button {background:#335745;border-color:#789984;min-width:139px;}
+@media(max-width:500px){
+  .results-panel {padding:13px;}
+  .results-materials th,.results-materials td {padding:6px 3px;font-size:12px;}
+  .results-materials thead th {font-size:9px;}
+}
+@media(max-width:380px){.results-panel{padding:10px}.results-materials th,.results-materials td{padding-inline:1px}.results-materials thead th{white-space:normal}}
 </style></head><body><main>
 <header><div><small>НЭФИС КОСМЕТИКС · ЦЕХ ЖМС</small><h1>Котосмена</h1></div><button id="manage">Развитие цеха</button></header>
 <div class="screen"><canvas id="floor" width="1152" height="864" aria-label="Цех. Сверху сырьё, замес и термопластавтомат. На линии бункер, розлив, крышки, этикетки и упаковка. Внизу склад и паллетирование."></canvas><aside id="shift-notice" class="shift-notice" role="status" hidden><strong id="notice-title"></strong><span id="notice-text"></span></aside>
@@ -59,6 +110,35 @@
 <div class="actions"><p id="objective"></p><div class="direction"><button data-key="ArrowLeft" aria-label="Влево">←</button><button data-key="ArrowUp" aria-label="Вверх">↑</button><button data-key="ArrowDown" aria-label="Вниз">↓</button><button data-key="ArrowRight" aria-label="Вправо">→</button></div><button id="reject" class="touch-only">Снять брак</button><button id="action">Действие · E</button></div>
 <p class="hint" id="hint">WASD или стрелки — движение · E — взаимодействие · Пробел — снять брак · Shift — бег</p>
 <dialog id="dialog"><h2>Развитие цеха</h2><p id="balance"></p><div class="shop" id="shop"></div><div class="menu-footer"><button id="close">Вернуться в цех</button><button id="new-game" class="menu-reset">Начать новую игру</button></div></dialog>
+<dialog id="shift-results" class="shift-results" aria-labelledby="results-heading">
+  <article class="results-panel">
+    <header class="results-title">
+      <div><small>НЭФИС КОСМЕТИКС · ЦЕХ ЖМС</small><h2 id="results-heading">Итоги смены</h2></div>
+      <p class="results-format" id="results-format"></p>
+    </header>
+    <section class="results-output" aria-label="Готовая продукция">
+      <h3>Годная продукция</h3>
+      <div><strong id="results-finished"></strong><span>Готовых бутылок</span></div>
+      <div><strong id="results-weight"></strong><span>Масса продукта</span></div>
+    </section>
+    <table class="results-materials" aria-label="Смесь и тара за смену">
+      <thead><tr><th scope="col">Ресурс</th><th scope="col">Произведено</th><th scope="col">Израсходовано</th><th scope="col">Осталось</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Смесь</th><td id="results-mixed"></td><td id="results-mix-used"></td><td id="results-mix-left"></td></tr>
+        <tr><th scope="row">Тара</th><td id="results-molded"></td><td id="results-tare-used"></td><td id="results-tare-left"></td></tr>
+      </tbody>
+    </table>
+    <p class="results-opening-stock" id="results-tare-opening" hidden></p>
+    <dl class="results-settlement">
+      <div><dt>Штраф за пропущенный брак</dt><dd class="deduction" id="results-fines"></dd></div>
+      <div><dt>Списание остатков сырья</dt><dd class="deduction" id="results-raw-loss"></dd></div>
+    </dl>
+    <footer class="results-footer">
+      <span id="results-shipped"></span>
+      <button id="results-continue" type="button" autofocus>Продолжить</button>
+    </footer>
+  </article>
+</dialog>
 <dialog id="mix-dialog"><h2>Объём замеса</h2><p id="mix-loaded"></p><div class="shop">
 <button id="mix-small">Малый · 1 куб · 45 кг · 18 с</button>
 <button id="mix-large">Большой · 2 куба · 90 кг · 30 с</button>
@@ -162,7 +242,7 @@ try {
   const data=JSON.parse(localStorage.getItem(saveKey));
   if(data){
     save={...freshSave(),...data};
-    if(data.started===undefined)save.started=Boolean(data.guideDone||data.shift>1||data.coins||data.helpers?.length);
+    if(data.started===undefined)save.started=Boolean(data.guideDone||data.shift>1||data.coins||data.helpers?.length||data.lastReport);
   }
 } catch {}
 if(!Array.isArray(save.seenTips))save.seenTips=[];
@@ -191,7 +271,7 @@ const repairs={
 };
 const recycleRate=.6;
 const recycleLimit=6;
-const shiftRules={duration:480,reportFor:8,lunchAt:240,lunchFor:25,defectFine:100,rawPrice:5};
+const shiftRules={duration:480,lunchAt:240,lunchFor:25,defectFine:100,rawPrice:5};
 const shiftIntroTime=2.2,shiftFadeIn=.68,shiftFadeOut=2.6;
 const shiftGate={x:18,y:196},playerStart={x:191,y:207};
 const tourRules={chance:.2,firstArrival:65,arrivalRange:45,stopSeconds:3,speed:64};
@@ -231,6 +311,9 @@ function cartZoneExit(x,y,nextX,nextY){
 const cartAvailable=()=>save.cart||save.helpers.includes('logistics');
 const cardboard={x:119,y:93};
 const lunchSeats=[[181,231],[202,231],[181,257],[202,257]];
+const lunchArea={left:175,right:210,top:219,bottom:267};
+const movementKeys=new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS']);
+const tareInventory=()=>Object.values(save.tare).reduce((sum,amount)=>sum+amount,0);
 const defectStages=[{id:'hopper',x:12},{id:'fill',x:90},{id:'caps',x:162}];
 let state, player, elapsed=0, employees=[];
 const keys=new Set();
@@ -255,7 +338,8 @@ function start(){
   const absenceText=absent?absent[1].split(' · ')[0]+' '+(save.roster.reason==='болеет'?'на больничном':'взял отгул')+'.':null;
   state={truck:null,tour:null,raw:0,mix:0,mixBatch:null,liquid:0,material:0,recycleCount:0,recycleMaterial:0,moldClock:0,stock:save.tare[format],run:false,fault:null,
     repair:0,spawn:0,total:0,bottles:[],packed:0,boxes:0,palletValue:0,shipped:0,missed:0,removed:0,carry:null,carryValue:0,
-    format,report:save.lastReport?.shift===save.shift?save.lastReport:null,reportRemaining:shiftRules.reportFor,
+    format,report:save.lastReport?.shift===save.shift?save.lastReport:null,reportFade:0,
+    finished:0,finishedKg:0,finishedFormats:new Set(),mixed:0,mixUsed:0,molded:0,tareOpening:tareInventory(),
     clock:0,intro:shiftIntroTime,guide:save.shift===1&&!save.guideDone?{step:0,shown:-1,welcome:true}:null,
     tip:null,nextTipAt:0,stationTipAfter:{},arrival:save.shift>1&&save.lastReport?.shift!==save.shift,lunch:false,nextMouseRoll:60,mousePending:false,mouse:null,roller:0,cart:{...logisticsPark,owner:null,loaded:false,value:0},
     notice:absenceText?{kind:'absence',title:'Сотрудник не вышел',text:absenceText+' Подмени сотрудника в этой смене.',until:elapsed+8}:null,
@@ -308,9 +392,9 @@ function switchFormatIfReady(){
   return true;
 }
 function progress(){
-  if(state.report)return 'Смена завершена. Паллет: '+state.report.shipped+
-    ' · штрафы за брак: '+state.report.fines+' · списание сырья: '+state.report.rawLoss+' монет. Новая смена через '+Math.ceil(state.reportRemaining)+' с.';
-  if(state.lunch)return 'Обед. Производство на паузе, Феня может пройтись по цеху.';
+  if(state.report)return 'Смена завершена. Готовим итоги.';
+  if(state.lunch)return player.activity==='eat'?'Феня обедает. Нажми клавишу движения, чтобы уйти.':
+    'Обед. Подойди к месту обеда, чтобы угостить Феню рыбкой.';
   if(state.mouse&&!state.mouse.leaving)return 'Мышь в цехе! Подойди и нажми E, чтобы поймать. Погоня: '+Math.ceil(state.mouse.time)+' с.';
   if(state.fault)return by(state.fault).name+' · '+repairs[state.fault].title+' через E.';
   if(state.bottles.some(b=>b.bad))return 'На линии брак. Подойди к бутылке со знаком «!» и нажми пробел.';
@@ -353,7 +437,7 @@ function parkCart(position){
   Object.assign(state.cart,{x:position.x,y:position.y,owner:null});
 }
 const menuOpen=()=>dom('dialog').open||dom('mix-dialog').open||
-  dom('mentor-dialog').open||dom('package-dialog').open;
+  dom('mentor-dialog').open||dom('package-dialog').open||dom('shift-results').open;
 function startMix(key){
   const batch=mixBatches[key];
   if(state.lunch||state.report||state.mix||state.raw<batch.cubes||nearby()?.id!=='mix')return;
@@ -745,8 +829,15 @@ function finishShift(){
     (state.mix?state.mixBatch.amount:0)+state.material+(state.carry==='bag'?tpa.bag:0);
   const rawLoss=Math.round(rawUnits*shiftRules.rawPrice);
   save.coins-=rawLoss;
-  state.report={shift:save.shift,shipped:state.shipped,rawLoss,fines:state.missed*shiftRules.defectFine};
+  state.report={
+    shift:save.shift,shipped:state.shipped,rawLoss,fines:state.missed*shiftRules.defectFine,
+    finished:state.finished,finishedKg:state.finishedKg,formats:[...state.finishedFormats],
+    mixed:state.mixed,mixUsed:state.mixUsed,mixLeft:state.liquid,
+    molded:state.molded,tareUsed:state.total,tareLeft:tareInventory(),tareOpening:state.tareOpening
+  };
+  state.reportFade=shiftFadeOut;
   save.lastReport=state.report;
+  keys.clear();
   state.liquid=0;state.raw=0;state.material=0;state.mix=0;state.mixBatch=null;state.repair=0;state.recycleCount=0;state.recycleMaterial=0;
   if(state.cart.owner==='player')parkCart(player);
   state.carry=null;state.run=false;state.bottles=[];state.messageTime=0;
@@ -772,12 +863,27 @@ function movePlayer(dt){
     say(zone.returnText);
   }
 }
+function movePlayerAtLunch(dt){
+  if(player.activity==='eat')return;
+  movePlayer(dt);
+  const {left,right,top,bottom}=lunchArea;
+  if(player.x<left||player.x>right||player.y<top||player.y>bottom){
+    player.lunchInterrupted=false;return;
+  }
+  if(player.lunchInterrupted)return;
+  player.activity='eat';player.face='down';player.walk=0;player.lunchStartedAt=elapsed;
+}
+function holdKey(code,repeat=false){
+  if(!repeat&&movementKeys.has(code)&&!keys.has(code)&&player.activity==='eat'){
+    player.activity=null;player.lunchInterrupted=true;
+  }
+  keys.add(code);
+}
 function simulate(dt){
   if(state.report){
     updateTruck(dt);
     walkShiftDeparture(dt);
-    state.reportRemaining-=dt;
-    if(state.reportRemaining<=1e-8){save.shift++;keys.clear();start();}
+    state.reportFade=Math.max(0,state.reportFade-dt);
     return;
   }
   elapsed+=dt;state.clock=Math.min(shiftRules.duration,state.clock+dt);
@@ -793,9 +899,9 @@ function simulate(dt){
       state.lunch=true;state.repair=0;state.messageTime=0;
       state.notice={kind:'lunch',title:'Обед!',text:'Линия на паузе '+shiftRules.lunchFor+' секунд. Помощники идут есть рыбу.',until:elapsed+7};
       for(const a of employees){parkLogisticsCart(a);a.timer=0;a.poseUntil=0;}
-      player.poseUntil=0;
+      player.poseUntil=0;player.lunchInterrupted=false;
     }
-    movePlayer(dt);
+    movePlayerAtLunch(dt);
     for(const [i,a] of employees.entries()){
       const [x,y]=lunchSeats[i+1];
       a.activity=walkTo(a,x,y,dt,108,3)?'eat':'walk';
@@ -817,14 +923,18 @@ function simulate(dt){
   movePlayer(dt);
   if(state.mix>0){
     state.mix=Math.max(0,state.mix-dt);
-    if(!state.mix){state.liquid+=state.mixBatch.amount;state.mixBatch=null;say('Замес готов. Смесь подана на розлив.');}
+    if(!state.mix){
+      state.liquid+=state.mixBatch.amount;state.mixed+=state.mixBatch.amount;
+      state.mixBatch=null;say('Замес готов. Смесь подана на розлив.');
+    }
   }
   switchFormatIfReady();
   const format=formats[state.format];
   if(!changingFormat()&&!needResin()&&state.stock<tpa.buffer){
     state.moldClock+=dt;
     while(state.moldClock>=format.moldInterval&&!needResin()&&state.stock<tpa.buffer){
-      state.moldClock-=format.moldInterval;state.material=Math.max(0,state.material-format.resin);changeStock(1);
+      state.moldClock-=format.moldInterval;state.material=Math.max(0,state.material-format.resin);
+      state.molded++;changeStock(1);
     }
   }
   if(state.repair){
@@ -836,7 +946,8 @@ function simulate(dt){
   state.roller+=dt*speedFactor();
   state.spawn-=dt;
   if(state.spawn<=0&&state.stock>0&&state.liquid+1e-8>=format.volume){
-    changeStock(-1);state.liquid=Math.max(0,state.liquid-format.volume);state.total++;
+    changeStock(-1);state.liquid=Math.max(0,state.liquid-format.volume);
+    state.mixUsed+=format.volume;state.total++;
     const tutorial=state.total===(save.shift===1?4:6);
     const defect=tutorial||((save.shift>1||state.shipped>0)&&state.total>12&&Math.random()<.07);
     const stage=tutorial?(save.shift-1)%defectStages.length:Math.floor(Math.random()*defectStages.length);
@@ -859,6 +970,7 @@ function simulate(dt){
       state.missed++;save.coins-=shiftRules.defectFine;persist();
       say('Брак дошёл до конца ленты. Штраф −'+shiftRules.defectFine+' монет.');continue;
     }
+    state.finished++;state.finishedKg+=format.volume;state.finishedFormats.add(state.format);
     state.palletValue+=format.coins;
     if(++state.packed===line.boxSize){state.packed=0;state.boxes++;if(state.boxes===line.boxes)say('Паллета заполнена. Вывези её на склад.');}
   }
@@ -1039,7 +1151,7 @@ function drawTruck(){
   const ease=t=>t*t*(3-2*t);
   const approach=Math.min(1,time/truckTiming.approach);
   const departure=Math.max(0,Math.min(1,(time-truckDepartAt())/truckTiming.departure));
-  const distance=1-ease(approach)+ease(departure),x=11-distance*160,y=199-distance*43;
+  const distance=1-ease(approach)+ease(departure),x=-110-distance*42,y=212-distance*9;
   const door=time<truckLoadAt()?Math.max(0,(time-truckTiming.approach)/truckTiming.doors):
     Math.min(1,Math.max(0,1-(time-truckCloseAt())/truckTiming.doors));
   const axle=x*.25;
@@ -1511,7 +1623,8 @@ function drawFish(x,y,bite){
 }
 function drawLunchCat(a){
   const colors=actorColors(a);
-  const phase=(elapsed+a.offset*.25)%3.1;
+  const mealTime=a===player?elapsed-(a.lunchStartedAt??elapsed)+.36:elapsed+a.offset*.25;
+  const phase=mealTime%3.1;
   const lift=Math.max(0,Math.min(1,(phase-.9)/.42,(2.55-phase)/.45));
   const eased=lift*lift*(3-2*lift);
   const nibble=phase>1.32&&phase<2.1;
@@ -1530,6 +1643,23 @@ function drawLunchCat(a){
   ctx.restore();
   rect(4.4,fishY-.45,1.35,1.35,colors.muzzle);
   ctx.restore();
+}
+function drawLunchHearts(x,y,t){
+  const emission=Math.floor(t/.44);
+  for(let i=emission-1;i<=emission;i++){
+    const age=t-i*.44-.15;
+    if(i<0||age<0||age>.92)continue;
+    const px=x+(i%2?-6:3)+age*(i%2?-4:3);
+    const py=y-29-age*11;
+    const pixel=i%2?.9:1;
+    const rows=['0110110','1222221','1222221','0122210','0012100','0001000'];
+    ctx.save();ctx.globalAlpha=Math.min(1,(.92-age)/.19);
+    for(const [dy,row] of rows.entries())for(const [dx,n] of [...row].entries()){
+      if(n!=='0')rect(px+dx*pixel,py+dy*pixel,pixel,pixel,n==='1'?'#9c4659':'#f47e87');
+    }
+    rect(px+2*pixel,py+pixel,pixel,pixel,'#ffdccc');
+    ctx.restore();
+  }
 }
 const facing={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
 function drawSupplyJack(x,y,face,load,wheel){
@@ -1903,8 +2033,13 @@ function drawTourVisitor(a){
 function drawActor(a){
   if(a.activity==='sleep'){sleepingCat(a);return;}
   if(a.activity==='eat'){
-    if(a===player&&state.cart.owner==='player')drawJack(a.x+12,a.y-2,'right',state.carry==='pallet');
-    drawLunchCat(a);return;
+    if(a===player){
+      if(state.cart.owner==='player')drawJack(a.x+12,a.y-2,'right',state.carry==='pallet');
+      else if(state.carry==='pallet'){pallet(a.x-20,a.y,13);shippingCarton(a.x-19,a.y-10,11,10);}
+      drawLunchCat(a);
+      drawLunchHearts(a.x,a.y,elapsed-(a.lunchStartedAt??elapsed));
+    }else drawLunchCat(a);
+    return;
   }
   if(a.activity==='sit'){drawLogisticsRest(a);return;}
   const pose=a.poseUntil>elapsed?a.pose:null;
@@ -2297,6 +2432,7 @@ buildFloor();
 if(!logo.complete)logo.addEventListener('load',buildFloor,{once:true});
 let shownNotice=null;
 function refresh(){
+  refreshShiftResults();
   refreshShopTip();
   const notice=!state.report&&state.notice?.until>elapsed?state.notice:null;
   if(notice!==shownNotice){
@@ -2655,6 +2791,39 @@ dom('package-close').onclick=()=>dom('package-dialog').close();
 dom('mentor-next').onclick=()=>dom('mentor-dialog').close();
 dom('mentor-skip').onclick=()=>{endLessons();dom('mentor-dialog').close();};
 dom('mentor-dialog').addEventListener('close',()=>keys.clear());
+const resultNumber=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+const resultValue=(value,unit)=>Number.isFinite(value)?resultNumber.format(value)+' '+unit:'—';
+function refreshShiftResults(){
+  const report=state.report,dialog=dom('shift-results');
+  if(!save.started||!report||state.reportFade>0||state.truck||dialog.open)return;
+  dom('results-heading').textContent='Итоги смены '+report.shift;
+  const varieties=report.formats?.map(id=>formats[id]?.name).filter(Boolean);
+  dom('results-format').textContent='AOS '+(varieties?.length?varieties.join(' / '):formats[state.format].name);
+  for(const [id,value,unit] of [
+    ['finished',report.finished,'шт.'],['weight',report.finishedKg,'кг'],
+    ['mixed',report.mixed,'кг'],['mix-used',report.mixUsed,'кг'],['mix-left',report.mixLeft,'кг'],
+    ['molded',report.molded,'шт.'],['tare-used',report.tareUsed,'шт.'],['tare-left',report.tareLeft,'шт.']
+  ])dom('results-'+id).textContent=resultValue(value,unit);
+  const opening=dom('results-tare-opening');
+  opening.hidden=!(report.tareOpening>0);
+  opening.textContent=opening.hidden?'':'Тара на начало смены · '+resultValue(report.tareOpening,'шт.');
+  dom('results-fines').textContent=resultValue(-report.fines,'монет');
+  dom('results-raw-loss').textContent=resultValue(-report.rawLoss,'монет');
+  dom('results-shipped').textContent='На склад отгружено '+resultValue(report.shipped,'паллет');
+  dom('shift-dusk').style.opacity='0';
+  keys.clear();dialog.showModal();
+}
+dom('shift-results').addEventListener('cancel',e=>e.preventDefault());
+dom('results-continue').onclick=()=>{
+  const dialog=dom('shift-results');
+  if(!dialog.open||!state.report)return;
+  keys.clear();
+  save.shift++;
+  start();
+  persist();
+  dialog.close();
+  drawShiftCurtain();draw();refresh();
+};
 dom('action').onclick=()=>{if(!playerInputLocked())action();};
 dom('mix-small').onclick=()=>startMix('small');
 dom('mix-large').onclick=()=>startMix('large');
@@ -2676,7 +2845,7 @@ dom('new-game').onclick=()=>{
 for(const button of document.querySelectorAll('[data-key]')){
   button.addEventListener('pointerdown',e=>{
     if(playerInputLocked())return;
-    button.setPointerCapture(e.pointerId);keys.add(button.dataset.key);
+    button.setPointerCapture(e.pointerId);holdKey(button.dataset.key);
   });
   for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,()=>keys.delete(button.dataset.key));
 }
@@ -2706,7 +2875,7 @@ function trackCheat(code){
 window.addEventListener('keydown',e=>{
   if(menuOpen()||playerInputLocked()||e.metaKey||e.ctrlKey||e.altKey||e.target===dom('tip-close'))return;
   if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
-  keys.add(e.code);
+  holdKey(e.code,e.repeat);
   if(e.repeat)return;
   trackCheat(e.code);
   if(e.code==='KeyE')action();
@@ -2718,17 +2887,6 @@ document.addEventListener('visibilitychange',()=>keys.clear());
 function walkShiftDeparture(dt){
   const speed=98;
   if(player.x<=-12){player.walk=0;return;}
-  if(state.departureStart===undefined){
-    const points=route(player,shiftGate.x,shiftGate.y).map(node=>({x:nodeX(node),y:nodeY(node)}));
-    points.push(shiftGate);
-    let distance=shiftGate.x+12,previousPoint=player;
-    for(const point of points){
-      distance+=Math.hypot(point.x-previousPoint.x,point.y-previousPoint.y);
-      previousPoint=point;
-    }
-    state.departureStart=distance/speed+1.15;
-  }
-  if(state.reportRemaining>state.departureStart){player.walk=0;return;}
   if(!state.departureAtGate){
     state.departureAtGate=walkTo(player,shiftGate.x,shiftGate.y,dt,speed,1.5);
     return;
@@ -2748,13 +2906,14 @@ function walkShiftArrival(dt){
 function shiftCurtainActive(){
   return !state.report&&state.intro>0;
 }
-const playerInputLocked=()=>!save.started||shiftCurtainActive()||state.arrival;
+const playerInputLocked=()=>!save.started||Boolean(state.report)||shiftCurtainActive()||state.arrival;
 function drawShiftCurtain(){
   const curtain=dom('shift-curtain'),title=dom('shift-title');
   const active=save.started&&shiftCurtainActive();
   curtain.hidden=!active;
   const dusk=dom('shift-dusk');
-  dusk.style.opacity=state.report?String(Math.max(0,1-state.reportRemaining/shiftFadeOut)):'0';
+  dusk.style.opacity=state.report&&!dom('shift-results').open?
+    String(.73*(1-state.reportFade/shiftFadeOut)):'0';
   if(!active)return;
   title.hidden=false;
   const caption='Смена '+save.shift;
