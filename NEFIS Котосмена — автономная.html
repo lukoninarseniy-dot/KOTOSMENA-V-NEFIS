@@ -974,13 +974,14 @@ font:15px/1.36 system-ui,sans-serif;font-variant-numeric:tabular-nums;scrollbar-
 .team label{padding:9px 4px}
 .calm{justify-content:flex-start;font-weight:600}
 .lab-card input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint);margin:0}
-.lab-card .team label:has(input:checked),.lab-card #first,.lab-card #new,.lab-card #budget,.lab-card #lab-next,.lab-card #again,.lab-card .lab-tabs button[aria-pressed=true]{background:#20493f;border-color:#60bba1;color:#d4ffeb}
+.lab-card .team label:has(input:checked),.lab-card #first,.lab-card #new,.lab-card #lab-next,.lab-card #again,.lab-card .lab-tabs button[aria-pressed=true]{background:#20493f;border-color:#60bba1;color:#d4ffeb}
 .lab-card #solo{background:transparent;color:var(--mint);font-size:13px;padding:5px 10px}
 .lab-pair button{padding:8px}
 #zombi-shop .lab-card{gap:14px}
+#zombi-gear>p{grid-column:1/-1;color:#d9e3ed;margin:6px 0 12px;line-height:1.55}
 #zombi-shop section[hidden]{display:none!important}
 #zombi-items,#zombi-gear,#kit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#zombi-shop #zombi-items button,#zombi-shop #zombi-gear button,#kit-grid button,#ledger button{min-height:96px;text-align:left;padding:10px;display:grid;align-content:center;gap:5px}
+#zombi-shop #zombi-items button,#zombi-shop #zombi-gear button,#kit-grid button{min-height:96px;text-align:left;padding:10px;display:grid;align-content:center;gap:5px}
 #zombi-shop #zombi-items button{grid-template-columns:64px 1fr;align-items:center}
 #zombi-shop #zombi-items button canvas{width:64px;height:auto}
 #zombi-shop #zombi-items button b,#zombi-shop #zombi-gear b{font-size:15px;color:inherit}
@@ -989,13 +990,7 @@ font:15px/1.36 system-ui,sans-serif;font-variant-numeric:tabular-nums;scrollbar-
 #zombi-shop #zombi-items button em,#zombi-shop .lab-card em{font-size:13px;margin-top:3px;color:var(--wheat);font-weight:700;font-style:normal}
 #zombi-shop .lab-bottom{border-top:1px solid var(--rim);padding-top:12px}
 #zombi-shop .lab-bottom{justify-content:flex-end}
-#ledger p{font-size:14px;color:#c3cede}
-.guard-forecast,.guard-income{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.guard-forecast>div{border:1px solid var(--rim);padding:10px;border-radius:6px;font-size:13px;color:#c9d3e2}
-.guard-forecast b{color:var(--wheat);display:block;font-size:23px}
-.guard-income{grid-template-columns:repeat(15,minmax(0,1fr));align-items:end;margin:18px 0;gap:4px}
-.guard-income>div{text-align:center;font-size:12px;color:#aab8d2}.guard-income i{display:block;background:#485875;margin-bottom:3px}.guard-income .taken i{background:var(--mint)}
-@media(max-width:760px){.lab-split{grid-template-columns:1fr}.lab-card{padding:12px;gap:10px}.lab-side{gap:8px}#lookout{max-height:24vh;object-fit:contain}.lab-key{display:none}.lab-card .lab-id{font-size:10px}.lab-tag{font-size:11px}.lab-tabs,.lab-bottom{flex-wrap:wrap}#zombi-shop #zombi-items,#zombi-gear,#kit-grid,.guard-forecast{grid-template-columns:repeat(2,minmax(0,1fr))}.guard-income{grid-template-columns:repeat(5,1fr)}.lab-card button,.lab-card select,.team label{font-size:13px;padding:8px 6px}}
+@media(max-width:760px){.lab-split{grid-template-columns:1fr}.lab-card{padding:12px;gap:10px}.lab-side{gap:8px}#lookout{max-height:24vh;object-fit:contain}.lab-key{display:none}.lab-card .lab-id{font-size:10px}.lab-tag{font-size:11px}.lab-tabs,.lab-bottom{flex-wrap:wrap}#zombi-shop #zombi-items,#zombi-gear,#kit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-card button,.lab-card select,.team label{font-size:13px;padding:8px 6px}}
 @media(max-width:540px){#zombi-shop #zombi-items,#zombi-gear,#kit-grid{grid-template-columns:1fr}.lab-top{flex-wrap:wrap}.lab-tag{display:none}}
 
 </style></head><body><main id="game-shell">
@@ -1044,11 +1039,11 @@ font:15px/1.36 system-ui,sans-serif;font-variant-numeric:tabular-nums;scrollbar-
   <dialog id="zombi-shop" aria-labelledby="zombi-shop-title">
 <div class="lab-card">
 <div class="lab-top"><div><div id="zombi-reward" class="lab-id"></div><h2 id="zombi-shop-title">Магазин</h2></div><div id="zombi-shop-coins"></div></div>
-<div class="lab-tabs"><button data-shelf="arms">Арсенал</button><button data-shelf="team">Команда</button><button data-shelf="works">Оборона</button><button data-shelf="wallet">Бюджет</button></div>
+<div class="lab-tabs"><button data-shelf="arms">Арсенал</button><button data-shelf="team">Команда</button><button data-shelf="works">Оборона</button></div>
 <section id="arms"><div id="zombi-items"></div></section>
 <section id="team" hidden><div id="zombi-gear"></div></section>
 <section id="works" hidden><div id="kit-grid"></div></section>
-<section id="wallet" hidden><div id="ledger"></div></section>
+
 <footer class="lab-bottom"><button id="zombi-shop-close">На площадку</button><button id="lab-next">Следующая волна</button></footer>
 </div>
 
@@ -5034,6 +5029,12 @@ function releaseGameInput(){
   keys.clear();
   zombiGame.releaseInput();
 }
+// A browser may deliver fullscreenchange after the first key of a new code.
+// Drop held controls on resize, keep completed letter presses.
+function releaseHeldControls(){
+  keys.clear();
+  zombiGame.releaseInput(true);
+}
 function systemKey(e){
   return /^(Meta|Alt|Control)(Left|Right)$/.test(e.code)||['Meta','Alt','Control','OS'].includes(e.key);
 }
@@ -5049,8 +5050,10 @@ window.addEventListener('keydown',e=>{
 },true);
 for(const type of ['blur','focus','pagehide','pageshow'])
   window.addEventListener(type,releaseGameInput);
-for(const type of ['visibilitychange','fullscreenchange','webkitfullscreenchange','freeze','pointerlockchange'])
+for(const type of ['visibilitychange','freeze','pointerlockchange'])
   document.addEventListener(type,releaseGameInput);
+for(const type of ['fullscreenchange','webkitfullscreenchange'])
+  document.addEventListener(type,releaseHeldControls);
 window.addEventListener('contextmenu',releaseGameInput,true);
 function walkShiftDeparture(dt){
   const speed=98;
@@ -5614,7 +5617,7 @@ const gameScreen=(()=>{
   function refreshFullscreen(){
     const next=fallback||fullscreenElement()===shell;
     if(next===expanded)return;
-    releaseGameInput();
+    releaseHeldControls();
     expanded=next;
     shell.classList.toggle('is-expanded',next);
     shell.classList.toggle('is-fallback',fallback);
@@ -9468,7 +9471,6 @@ function renderDemo(){
  refreshBattleHud();battleCaptions()
 }
 
-const pay=n=>n<=0?0:Math.min(15,n)*(700+175*(Math.min(15,n)-1));
 const number=n=>n.toLocaleString('ru-RU');
 const member=i=>battle.heroes.find(h=>h.kind===i);
 const badgeCosts=[600,1000];
@@ -10531,11 +10533,6 @@ const perks=[
  [['Перехват','На 3 больше урона бегунам и бронированным за каждый взмах.'],['Кошачья реакция','Уворот раз за волну. Муся кувырком уходит от удара и сохраняет сердце.']],
  [['Быстрый взгляд','Раньше замечает бегунов и первым делом переключается на них.'],['Подстраховка','Раз за волну возвращает 1 сердце тому, у кого остаётся два или меньше.']]
 ];
-function bonusCost(b){
- return arsenal.reduce((n,a)=>n+(b.owned.has(a.id)?0:a.price),0)
- +['heart','armor'].reduce((n,k)=>n+(b.gear.has(k)?0:gearPrices[k]),0)
- +(b.walls.length?0:2000)+b.heroes.filter(h=>h.kind<3).reduce((n,h)=>n+badgeCosts.slice(b.rank[h.kind]).reduce((u,v)=>u+v,0),0)
-}
 function switchShelf(k){
  shelf=k;
  for(const el of shopDialog.querySelectorAll('[data-shelf]')){
@@ -10570,7 +10567,7 @@ function shopGear(){
    add(team,'perk'+k+i,h.name+' / '+(i+1)+' · '+name,detail,badgeCosts[i],lock,()=>{b.rank[k]++;reinforce()})
   }
  }
- if(!team.childElementCount)team.innerHTML='<p>Феня вышел один. Выбери помощников перед стартом, чтобы открыть их навыки.</p>';
+ if(!team.childElementCount)team.innerHTML='<p>Феня вышел один. Чтобы собрать команду, найми помощников в меню «Развитие цеха» до начала забега.</p>';
  const broken=b.walls.filter(w=>!w.hp).length;
  const damage=b.walls.reduce((n,w)=>n+(w.hp?w.max-w.hp:0),0);
  add(works,'walls',broken?'Купить завалы заново':'Цеховые завалы',
@@ -10581,10 +10578,7 @@ function shopGear(){
  add(works,'snack','Рыбный паёк','Феня восстанавливает 1 сердце. Можно купить один раз за перерыв.',350,b.boughtSnack?'Уже съел':b.fenya.hp>=b.fenya.hpMax?'Здоровье полное':'',()=>{b.fenya.hp=Math.min(b.fenya.hp+1,b.fenya.hpMax);b.boughtSnack=true});
  for(const [id,title,desc] of [['heart','Запасное сердце','Шестое сердце для Фени до конца забега.'],['armor','Усиленная броня','За удар Феня теряет половину сердца.']])
     add(works,id,title,desc,gearPrices[id],b.gear.has(id)?'Куплено':'',()=>equipGear(id),true);
- const left=bonusCost(b),future=pay(15)-pay(b.wave),extra=b.coins+future-left;
- dom('ledger').innerHTML=`<div class="guard-forecast"><div>Потрачено<b>${number(pay(b.wave)-b.coins)}</b></div><div>Ещё заработаешь<b>${number(future)}</b></div><div>На все улучшения<b>${number(left)}</b></div><div>Остаток к финалу<b>${number(extra)}</b></div></div>
- <div class="guard-income">${Array.from({length:15},(_,i)=>`<div class="${i<b.wave?'taken':''}"><i style="height:${12+4*i}px"></i>${i+1}<small>${waveReward(i+1)}</small></div>`).join('')}</div>
- <p>Столбцы показывают доход за пройденные волны и ожидаемые награды до финала. В расчёт входят весь арсенал, навыки выбранных помощников, защита Фени и баррикады. Расходники оплачиваются отдельно.</p>`;
+ 
 }
 function refreshShop(){
  const b=battle;
@@ -10615,7 +10609,7 @@ function closeShop(){
 function openShop(){
   if(paused||battle.phase!=='intermission'||shopDialog.open)return;
   battleKeys.clear();pointer.down=false;battle.shop=true;
-  shopIcons();refreshShop();shopDialog.showModal();shopDialog.scrollTop=0;
+  refreshBattleHud();shopIcons();refreshShop();shopDialog.showModal();shopDialog.scrollTop=0;
 }
 dom('zombi-shop-button').onclick=openShop;
 dom('zombi-shop-close').onclick=closeShop;
@@ -10714,7 +10708,7 @@ function keyDown(event){
     return true;
   }
   if(shopDialog.open){
-    if(code==='Escape'||code==='KeyB'){event.preventDefault();closeShop();}
+    if(code==='Escape'||code==='KeyB'){event.preventDefault();if(!event.repeat)closeShop();}
     return true;
   }
   if(code==='Escape'||code==='KeyP'){event.preventDefault();if(!event.repeat&&!state.report)pause(!paused);return true;}
@@ -10742,8 +10736,9 @@ return {
   get active(){return active;},
   keyDown,
   keyUp:code=>battleKeys.delete(code),
-  releaseInput(){
-    battleKeys.clear();pointer.down=false;pointer.dirty=false;keySequence=0;
+  releaseInput(keepSequence=false){
+    battleKeys.clear();pointer.down=false;pointer.dirty=false;
+    if(!keepSequence)keySequence=0;
   },
   frame(dt){
     if(!paused&&!document.hidden&&!battle.shop){
