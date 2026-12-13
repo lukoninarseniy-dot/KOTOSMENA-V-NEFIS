@@ -4947,6 +4947,12 @@ function trackCheat(code){
   cheatInput='';save.coins+=100000;save.trade.season.training=true;persist();say('Чит-код активирован. +100 000 монет.');
 }
 window.addEventListener('keydown',e=>{
+  if(e.isComposing||document.hidden)return;
+  // Autorepeat must never recreate a key after pause, blur or a shop visit.
+  if(e.repeat&&(movementKeys.has(e.code)||e.code==='ShiftLeft'||e.code==='ShiftRight')){
+    if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&!document.querySelector('dialog[open]'))e.preventDefault();
+    return;
+  }
   if(gameScreen.handleEscape(e)||zombiGame.keyDown(e))return;
   if(e.code==='KeyH'&&!e.altKey&&!e.ctrlKey&&!e.metaKey)return;
   if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.code==='KeyM'&&!menuOpen()&&!playerInputLocked()){e.preventDefault();trade.open('shelf');return;}
@@ -4961,9 +4967,28 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyE')action();
   if(e.code==='Space')reject();
 });
-window.addEventListener('keyup',e=>{keys.delete(e.code);zombiGame.keyUp(e.code);});
-window.addEventListener('blur',()=>keys.clear());
-document.addEventListener('visibilitychange',()=>keys.clear());
+function releaseGameInput(){
+  keys.clear();
+  zombiGame.releaseInput();
+}
+function systemKey(e){
+  return /^(Meta|Alt|Control)(Left|Right)$/.test(e.code)||['Meta','Alt','Control','OS'].includes(e.key);
+}
+// On macOS a Cmd shortcut can consume the keyup of a held letter.
+// Capture releases even when a menu or an overlay handles the event.
+window.addEventListener('keyup',e=>{
+  keys.delete(e.code);
+  zombiGame.keyUp(e.code);
+  if(systemKey(e))releaseGameInput();
+},true);
+window.addEventListener('keydown',e=>{
+  if(systemKey(e)||e.metaKey||e.altKey||e.ctrlKey||e.isComposing)releaseGameInput();
+},true);
+for(const type of ['blur','focus','pagehide','pageshow'])
+  window.addEventListener(type,releaseGameInput);
+for(const type of ['visibilitychange','fullscreenchange','webkitfullscreenchange','freeze','pointerlockchange'])
+  document.addEventListener(type,releaseGameInput);
+window.addEventListener('contextmenu',releaseGameInput,true);
 function walkShiftDeparture(dt){
   const speed=98;
   if(player.x<=-12){player.walk=0;return;}
@@ -5004,6 +5029,7 @@ function drawShiftCurtain(){
 }
 let previous=0;
 function frame(now){
+  if(previous&&now-previous>1200)releaseGameInput();
   const dt=previous?Math.min(.045,(now-previous)/1000):0;previous=now;
   
   if(zombiGame.active){zombiGame.frame(dt);requestAnimationFrame(frame);return;}
@@ -5525,6 +5551,7 @@ const gameScreen=(()=>{
   function refreshFullscreen(){
     const next=fallback||fullscreenElement()===shell;
     if(next===expanded)return;
+    releaseGameInput();
     expanded=next;
     shell.classList.toggle('is-expanded',next);
     shell.classList.toggle('is-fallback',fallback);
@@ -9462,8 +9489,6 @@ playCanvas.addEventListener('pointerdown',e=>{
 const releasePointer=()=>{pointer.down=false;};
 window.addEventListener('pointerup',releasePointer);
 window.addEventListener('pointercancel',releasePointer);
-window.addEventListener('blur',()=>{battleKeys.clear();pointer.down=false;keySequence=0;});
-document.addEventListener('visibilitychange',()=>{battleKeys.clear();pointer.down=false;});
 function keyDown(event){
   const {code}=event;
   if(event.metaKey||event.ctrlKey||event.altKey)return active;
@@ -9505,6 +9530,9 @@ return {
   get active(){return active;},
   keyDown,
   keyUp:code=>battleKeys.delete(code),
+  releaseInput(){
+    battleKeys.clear();pointer.down=false;pointer.dirty=false;keySequence=0;
+  },
   frame(dt){
     if(!paused&&!document.hidden&&!battle.shop){
       if(fxClock.stop>0){fxClock.stop-=dt;return}
