@@ -5007,7 +5007,9 @@ function trackCheat(code){
 window.addEventListener('keydown',e=>{
   if(e.isComposing||document.hidden)return;
   // Autorepeat must never recreate a key after pause, blur or a shop visit.
-  if(e.repeat&&(movementKeys.has(e.code)||e.code==='ShiftLeft'||e.code==='ShiftRight')){
+  const heldCode=controlCode(e);
+  if(e.repeat&&(movementKeys.has(heldCode)||heldCode==='ShiftLeft'||heldCode==='ShiftRight')){
+    if(zombiGame.active)zombiGame.confirmMovement(heldCode);
     if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&!document.querySelector('dialog[open]'))e.preventDefault();
     return;
   }
@@ -5038,11 +5040,19 @@ function releaseHeldControls(){
 function systemKey(e){
   return /^(Meta|Alt|Control)(Left|Right)$/.test(e.code)||['Meta','Alt','Control','OS'].includes(e.key);
 }
+function controlCode(e){
+  if(e.code&&e.code!=='Unidentified')return e.code;
+  if(movementKeys.has(e.key))return e.key;
+  const letter=(e.key||'').toLowerCase();
+  return ({w:'KeyW',ц:'KeyW',s:'KeyS',ы:'KeyS',a:'KeyA',ф:'KeyA',d:'KeyD',в:'KeyD'})[letter]
+    ||({87:'KeyW',83:'KeyS',65:'KeyA',68:'KeyD',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown'})[e.keyCode]||e.code;
+}
 // On macOS a Cmd shortcut can consume the keyup of a held letter.
 // Capture releases even when a menu or an overlay handles the event.
 window.addEventListener('keyup',e=>{
-  keys.delete(e.code);
-  zombiGame.keyUp(e.code);
+  const code=controlCode(e);
+  keys.delete(code);
+  zombiGame.keyUp(code);
   if(systemKey(e))releaseGameInput();
 },true);
 window.addEventListener('keydown',e=>{
@@ -7107,7 +7117,68 @@ const gates=[
   ...[110,130,247,261].map(x=>({x,y:57,face:'down'})),
   ...[53,144,257,339].map(x=>({x,y:270,face:'up'}))
 ].filter(p=>canWalk(p.x,p.y));
+// Only a fresh press may start movement. A repeat can confirm a held key,
+// never revive a direction cancelled by a turn, a menu or a focus change.
+const walkAxes={
+  KeyW:-2,ArrowUp:-2,KeyS:2,ArrowDown:2,
+  KeyA:-1,ArrowLeft:-1,KeyD:1,ArrowRight:1
+};
 const battleKeys=new Set();
+const movementInfo=new Map();
+const repeatGrace=350, wallGrace=180;
+let pulseAt=null;
+function expireMovement(now){
+  // A silent keyboard is valid. Only watch for *interrupted* repeat.
+  if(pulseAt===null||now-pulseAt<=repeatGrace)return;
+  for(const key of battleKeys)if(walkAxes[key])battleKeys.delete(key);
+  pulseAt=null;
+}
+function startMovement(code){
+  const axis=walkAxes[code],now=performance.now();
+  if(axis){
+    expireMovement(now);
+    for(const held of battleKeys){
+      // Latest direction wins even when the previous keyup never arrived.
+      if(walkAxes[held]===-axis)battleKeys.delete(held);
+    }
+    // A changed chord can restart the OS repeat delay or stop it altogether.
+    pulseAt=null;
+    movementInfo.set(code,{last:now,blocked:null});
+  }
+  battleKeys.add(code);
+}
+function stopMovement(code){
+  if(battleKeys.delete(code)&&walkAxes[code])pulseAt=null;
+  movementInfo.delete(code);
+}
+function confirmMovement(code){
+  if(!battleKeys.has(code))return;
+  const info=movementInfo.get(code);
+  if(!info)return;
+  pulseAt=info.last=performance.now();
+}
+function moveFenya(hero,dt){
+  const now=performance.now();
+  // Most systems repeat only the last direction of a diagonal. Keep both
+  // axes while the chord is live. A non-repeating keyboard can still cross
+  // the entire map. The wall check below also works without key repeat.
+  expireMovement(now);
+  const x=Number(battleKeys.has('KeyD')||battleKeys.has('ArrowRight'))-Number(battleKeys.has('KeyA')||battleKeys.has('ArrowLeft'));
+  const y=Number(battleKeys.has('KeyS')||battleKeys.has('ArrowDown'))-Number(battleKeys.has('KeyW')||battleKeys.has('ArrowUp'));
+  const ox=hero.x,oy=hero.y;
+  slide(hero,x*20,y*20,dt,battleKeys.has('ShiftLeft')||battleKeys.has('ShiftRight')?78:60);
+  if(!dt)return;
+  for(const code of battleKeys){
+    const info=movementInfo.get(code);
+    if(!info)continue;
+    const moved=Math.abs(walkAxes[code])===1?hero.x!==ox:hero.y!==oy;
+    if(moved){info.blocked=null;continue}
+    info.blocked??=now;
+    if(now-info.blocked>=wallGrace && now-info.last>repeatGrace)battleKeys.delete(code);
+  }
+}
+
+
 const rangeOf=[byWeapon.shotgun.range,25,156];
 let battleFloor,factory,battle,paused=false;
 let pointer={x:192,y:180,active:false,down:false};
@@ -7325,9 +7396,7 @@ function playerTurn(hero,dt){
   const overheated=battle.time<battle.overheatUntil;
   const idle=battle.time-hero.attackAt;
   if(overheated||idle>.24||item.id!=='machine')battle.heat=Math.max(0,battle.heat-dt*(overheated?.62:.87));
-  const x=Number(battleKeys.has('KeyD')||battleKeys.has('ArrowRight'))-Number(battleKeys.has('KeyA')||battleKeys.has('ArrowLeft'));
-  const y=Number(battleKeys.has('KeyS')||battleKeys.has('ArrowDown'))-Number(battleKeys.has('KeyW')||battleKeys.has('ArrowUp'));
-  slide(hero,x*20,y*20,dt,battleKeys.has('ShiftLeft')||battleKeys.has('ShiftRight')?78:60);
+  moveFenya(hero,dt);
   if(battle.phase!=='wave')return;
   const aim=pointer.active?{x:pointer.x,y:pointer.y+7}:null;
   if(hero.walk&&!pointer.down)hero.aim=null;
@@ -10726,7 +10795,8 @@ function keyDown(event){
   if(code==='KeyE'){event.preventDefault();if(!event.repeat)rally();return true;}
   if(code==='KeyQ'){event.preventDefault();if(!event.repeat)windToy();return true;}
   if(code==='KeyB'){event.preventDefault();if(!event.repeat)openShop();return true;}
-  if(fightKeys.has(code)){event.preventDefault();if(!paused)battleKeys.add(code);}
+  const direction=controlCode(event);
+  if(fightKeys.has(direction)){event.preventDefault();if(!paused&&!event.repeat)startMovement(direction);}
   return true;
 }
 dom('zombi-pause').onclick=()=>pause(!paused);
@@ -10735,7 +10805,8 @@ dom('zombi-exit').onclick=exit;
 return {
   get active(){return active;},
   keyDown,
-  keyUp:code=>battleKeys.delete(code),
+  keyUp:stopMovement,
+  confirmMovement,
   releaseInput(keepSequence=false){
     battleKeys.clear();pointer.down=false;pointer.dirty=false;
     if(!keepSequence)keySequence=0;
