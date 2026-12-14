@@ -4449,11 +4449,15 @@ function draw(){
 buildFloor();
 if(!logo.complete)logo.addEventListener('load',buildFloor,{once:true});
 let shownNotice=null;
+function showValue(node,prop,value){
+  if(node[prop]!==value)node[prop]=value;
+}
 function refresh(){
   const actionText=state.carry==='pallet'?(nearby()?.id==='warehouse'&&!warehouseFull()?'Сдать · E':'Поставить · E'):nearestPallet()?'Забрать · E':'Действие · E';
   if(dom('action').textContent!==actionText)dom('action').textContent=actionText;
-  dom('action').disabled=dom('reject').disabled=playerInputLocked()||state.lunch;
-  dom('product-open').disabled=dom('manage').disabled=dom('ps-open').disabled=playerInputLocked();dom('academy-open').disabled=!save.started;
+  const locked=!!playerInputLocked(),busy=locked||!!state.lunch;
+  showValue(dom('action'),'disabled',busy);showValue(dom('reject'),'disabled',busy);
+  showValue(dom('product-open'),'disabled',locked);showValue(dom('manage'),'disabled',locked);showValue(dom('ps-open'),'disabled',locked);showValue(dom('academy-open'),'disabled',!save.started);
   refreshShiftResults();
   trade.tick();
   refreshShopTip();
@@ -4463,24 +4467,24 @@ function refresh(){
     card.hidden=!notice;
     if(notice){
       card.dataset.kind=notice.kind;
-      dom('notice-title').textContent=notice.title;
-      dom('notice-text').textContent=notice.text;
+      showValue(dom('notice-title'),'textContent',notice.title);
+      showValue(dom('notice-text'),'textContent',notice.text);
     }
     shownNotice=notice;
   }
   dom('context-row').classList.toggle('has-news',Boolean(notice||shownShopTip));
-  dom('objective').textContent=quizDialogOpen()?'Экскурсия Данила. Смена на паузе.':
+  showValue(dom('objective'),'textContent',quizDialogOpen()?'Экскурсия Данила. Смена на паузе.':
     nearQuizGuide()?'Данил ждёт Феню. Нажми E, чтобы поговорить.':
-    state.lunch||state.report||!state.messageTime?progress():state.message;
+    state.lunch||state.report||!state.messageTime?progress():state.message);
   const seconds=Math.ceil(Math.max(0,state.lunch?shiftRules.lunchAt+shiftRules.lunchFor-state.clock:shiftRules.duration-state.clock));
   const time=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-  dom('shift').textContent=trade.today()+' · Смена '+save.shift+' · '+(state.lunch?'Обед ':'')+time+(quizDialogOpen()?' · Пауза':'')+' · Паллеты '+(state.report?.shipped??state.shipped);
-  dom('stock').textContent='AOS '+formats[state.format].name+(changingFormat()?' → '+formats[save.format].name:'')+' · Бункер '+state.stock+'/'+plant.capacity()+
-    ' · Тары израсх. '+state.total+' · Смесь '+plant.pretty(state.liquid)+' кг · Склад '+save.warehouse+'/'+warehouseCapacity;
-  dom('money').textContent=save.coins+' монет';
-  dom('hint-help').textContent=state.repair?repairs[state.fault].doing+' · '+Math.ceil(state.repair)+' с':
+  showValue(dom('shift'),'textContent',trade.today()+' · Смена '+save.shift+' · '+(state.lunch?'Обед ':'')+time+(quizDialogOpen()?' · Пауза':'')+' · Паллеты '+(state.report?.shipped??state.shipped));
+  showValue(dom('stock'),'textContent','AOS '+formats[state.format].name+(changingFormat()?' → '+formats[save.format].name:'')+' · Бункер '+state.stock+'/'+plant.capacity()+
+    ' · Тары израсх. '+state.total+' · Смесь '+plant.pretty(state.liquid)+' кг · Склад '+save.warehouse+'/'+warehouseCapacity);
+  showValue(dom('money'),'textContent',save.coins+' монет');
+  showValue(dom('hint-help'),'textContent',state.repair?repairs[state.fault].doing+' · '+Math.ceil(state.repair)+' с':
     state.recycleCount?'Пустой брак: '+state.recycleCount+'/'+recycleLimit+' · Подойди к ТПА и нажми E для переработки.':
-    'WASD или стрелки — движение · E — взаимодействие · Пробел — снять брак · Shift — бег';
+    'WASD или стрелки — движение · E — взаимодействие · Пробел — снять брак · Shift — бег');
   plant.hud();
 }
 function invest(label,price){
@@ -5091,7 +5095,7 @@ const playerInputLocked=()=>Boolean(state.truck)||!save.started||Boolean(state.r
 function drawShiftCurtain(){
   const curtain=dom('shift-curtain'),title=dom('shift-title');
   const active=save.started&&shiftCurtainActive();
-  curtain.hidden=!active;
+  showValue(curtain,'hidden',!active);
   const dusk=dom('shift-dusk');
   dusk.style.opacity=state.report&&!dom('mg').open&&!dom('shift-results').open?
     String(.73*(1-state.reportFade/shiftFadeOut)):'0';
@@ -6576,10 +6580,10 @@ function piecesOf(b){
  const islands=burst?[[38,low?64:32],[76,low?57:29],[56,low?67:44],[84,low?74:55],[54,low?78:60]].map(([x,y])=>[x+Math.round(r()*8-4),y+Math.round(r()*8-4)]):[];
  const shards=islands.map(()=>makeCanvas(w,h));
  const images=shards.map(c=>c.getContext('2d').createImageData(w,h));
- const burned=b.kind===4?sootSprite(base):base;
+ const sourcePixels=b.kind===4?sootSprite(base).getContext('2d').getImageData(0,0,w,h):px;
  for(let a=0;a<(split?2:1);a++){
    const sheet=makeCanvas(w,h),c=sheet.getContext('2d');
-   const img=burned.getContext('2d').getImageData(0,0,w,h);
+   const img=c.createImageData(w,h);img.data.set(sourcePixels.data);
    let x1=w,y1=h,x2=0,y2=0;
    for(let x=0;x<w;x++){
     const border=seam(x);
@@ -7004,6 +7008,7 @@ function drawBody(body,age){
  if((fast||body.kind===5)&&age<=1.9)corpseDebris(body,deadFrame(body,face===-1?'right':body.face).frame,age);
 }
 function displayDeck(){
+ if(!battle.hasDeck&&!battle.bodies.some(b=>onBridge(b.x,b.y))&&!battle.limbs.some(p=>onBridge(p.x,p.y)))return;
  // Deck covers the width between the rails, including the space outside the walking centreline.
  ctx.save();ctx.beginPath();
  ctx.rect(217,bridge.top-2,22,bridge.bottom-bridge.top+4);ctx.clip();
@@ -7070,10 +7075,17 @@ const loadBounds=[
  ...warehouseSlots.slice(0,3).map(({x,y})=>[x,x+21,y-10,y+4,15,'pallet']),
  [301,340,235,250,15,'pallet'],[276,296,235,248,14,'jack']
 ];
+function atStation(x,y){
+  for(let i=0;i<walkStations.length;i++){
+    const s=walkStations[i];
+    if(y>s.y-5&&y<s.y+s.h+5&&x>s.x-5&&x<s.x+s.w+5&&gap(x,y,s)<5)return true;
+  }
+  return false;
+}
 const walkStations=stations.filter(s=>s.id!=='warehouse'&&s.id!=='mold'&&s.id!=='pallet');
 function canWalk(x,y){
   return x>=17&&x<=367&&y>=22&&y<=272&&
-    !walkStations.some(s=>gap(x,y,s)<5)&&
+    !atStation(x,y)&&
     !loadBounds.some(o=>x>=o[0]-1&&x<=o[1]+1&&y>=o[2]&&y<=o[3])&&
     !(x>276&&x<354&&y>34&&y<79)&&
     !(x>346&&x<=367&&y>60&&y<81)&&
@@ -7083,6 +7095,10 @@ const navOpen=Uint8Array.from({length:navWidth*navHeight},(_,i)=>+canWalk(nodeX(
 function closestNode(x,y){
   const col=Math.max(0,Math.min(navWidth-1,Math.round((x-18)/navStep)));
   const row=Math.max(0,Math.min(navHeight-1,Math.round((y-24)/navStep)));
+  const cell=row*navWidth+col;
+  // A tie or an obstacle must still use the original row-major search order.
+  if(navOpen[cell]&&Math.abs(x-nodeX(cell))<navStep*.5&&Math.abs(y-nodeY(cell))<navStep*.5&&
+     bridgePassage(x,y,nodeX(cell),nodeY(cell)))return cell;
   let result=-1,distance=Infinity;
   for(let j=Math.max(0,row-3);j<=Math.min(navHeight-1,row+3);j++)
     for(let i=Math.max(0,col-3);i<=Math.min(navWidth-1,col+3);i++){
@@ -7220,6 +7236,9 @@ function advanceWave(){
   enterWave();
 }
 function mark(callback,layer=battle.marks){
+  if(layer===battle.deck||layer===battle.restDeck)battle.hasDeck=true;
+  if(layer===battle.restFloor)battle.hasRemains=true;
+  if(layer===battle.marks)battle.hasMarks=true;
   const scene=ctx;
   ctx=layer.getContext('2d');ctx.save();
   try{ctx.imageSmoothingEnabled=false;ctx.scale(3,3);callback();}
@@ -7253,10 +7272,15 @@ const battleLinks=Array.from(navOpen,(open,index)=>{
   return [col?index-1:-1,col<navWidth-1?index+1:-1,index-navWidth,index+navWidth].filter(n=>
     navOpen[n]&&bridgePassage(nodeX(index),nodeY(index),nodeX(n),nodeY(n)));
 });
+// These distance maps are immutable until the next change of floor topology.
+const navFields=new Map(),routeQueue=new Int16Array(navOpen.length);
 function flowField(x,y){
-  const origin=closestNode(x,y),field=new Int16Array(navOpen.length).fill(-1);
+  const origin=closestNode(x,y);
+  const known=navFields.get(origin);
+  if(known)return known;
+  const field=new Int16Array(navOpen.length).fill(-1);
   if(origin<0)return field;
-  const queue=new Int16Array(navOpen.length);
+  const queue=routeQueue;
   field[origin]=0;queue[0]=origin;
   let end=1;
   for(let i=0;i<end;i++){
@@ -7266,6 +7290,8 @@ function flowField(x,y){
       queue[end++]=n;
     }
   }
+  if(navFields.size>=16)navFields.delete(navFields.keys().next().value);
+  navFields.set(origin,field);
   return field;
 }
 function waypoint(actor,target,node){
@@ -8010,7 +8036,7 @@ for(const d of zombies){
 }
 let fRef;
 const xy=Math.round;
-function make(w=W,h=H){const c=createCanvas(w,h);c.getContext('2d').imageSmoothingEnabled=false;return c}
+function make(w=W,h=H){const c=createCanvas(w,h);c.getContext('2d',{willReadFrequently:true}).imageSmoothingEnabled=false;return c}
 let g;
 function into(c,work){const prev=g;g=c.getContext('2d');g.imageSmoothingEnabled=false;work();g=prev;return c}
 function at(x,y,work,mirror=false){g.save();g.translate(xy(x),xy(y));if(mirror)g.scale(-1,1);work();g.restore()}
@@ -8416,8 +8442,8 @@ function draw(i,dir,k,mode,low,lost,fall){
 function pixelFinish(raw,i,back,low){
  // Opaque edge steps in the side sprites use intermediate palette colours like the original sheet.
  // No alpha blur or resampling. Preserve helmet pixels, legacy heads and all exterior steps.
- const c=raw.getContext('2d'),img=c.getImageData(0,0,W,H),d=img.data,a=d.slice();
  if(back||i>=15&&!low)return raw;
+ const c=raw.getContext('2d'),img=c.getImageData(0,0,W,H),d=img.data,a=d.slice();
  const stop=(i===0||i===10||i===12||i>=15)?(low?OY-27:OY-46):0;
  for(let y=Math.max(stop,1);y<H-1;y++)for(let x=1;x<W-1;x++){
    const j=4*(y*W+x);
@@ -8620,11 +8646,15 @@ function addScar(z,impact){
  if(z.scars.length>14)z.scars.shift();
 }
 const figure=makeCanvas(150,132);
-function paintLive(z,x,y,age){
+function paintLive(z,x,y,rotated=false){
  const j=z.jolt,t=j?(battle.time-j.at)/j.span:2;
  const a=t>=1?0:j.amt*(1-t)*cos(t*pi*1.6);
  const body=t<.30?{...z,walk:j.walk}:z;
  const px=Math.round((x+(j?.x||0)*a)*3)/3,py=Math.round((y+(j?.y||0)*a)*3)/3;
+ const hitAge=battle.time-z.wound;
+ if(!rotated&&!z.scars?.length&&!(hitAge>=0&&hitAge<(z.flare||0))){
+   drawCreature(body,px,py);return;
+ }
  withCanvas(figure,()=>{
    ctx.scale(3,3);
    drawCreature(body,25,34);
@@ -8639,7 +8669,7 @@ function poseDrop(body,age){
  const p=bodyParts(body,age)[0],t=ease((age-.21)/.57),pivot=body.missingLeg?7:body.special==='runner'?9:12;
  ctx.save();ctx.translate(p.x,p.y-pivot+t*(pivot-3));ctx.rotate(p.turn*(body.missingLeg?.38:1));
  const q={...body,swingAt:-5,walk:0,wound:-5};
- paintLive(q,0,pivot,1);ctx.restore();
+ paintLive(q,0,pivot,true);ctx.restore();
 }
 // World coordinates use the factory floor. Heights are projected upward on screen.
 const solids=[], stencil=makeCanvas(1152,864), decals=makeCanvas(1152,864);
@@ -8712,6 +8742,9 @@ function wetSurface(p,age){
  if(!a.roof&&s>1.3&&a.surface!=='belt')rect(a.x-.32,a.y,.57,Math.round((.5+s*1.13)*k*3)/3,'#9d1c30ce');
 }
 function drySurface(batch){
+ if(!batch.drops.some(p=>p.contact?.visible))return;
+ battle.hasPaint=true;
+ battle.decalReady=false;
  const prev=ctx;ctx=battle.paint.getContext('2d');ctx.save();
  try{ctx.scale(3,3);for(const p of batch.drops)wetSurface(p,2)}
  finally{ctx.restore();ctx=prev}
@@ -8725,30 +8758,39 @@ function groundLayers(){
  if(battle.phase==='standby'||battle.phase==='countdown'){
    ctx.drawImage(factory,0,0,384,288);return;
  }
- ctx.drawImage(battle.marks,0,0,384,288);
+ let freshPaint=false;
+ if(battle.hasMarks)ctx.drawImage(battle.marks,0,0,384,288);
  for(const batch of battle.particles){
    for(const p of batch.drops){
     if(p.contact===undefined)p.contact=dropContact(p);
     if(!p.contact)bloodFloor(p,battle.time-batch.at);
+    else if(p.contact.visible)freshPaint=true;
    }
  }
  for(const body of battle.bodies){
    const age=battle.time-body.at;
    if(!body.stained&&!onBridge(body.x,body.y))bodyBlood(body,age);
  }
- ctx.drawImage(battle.restFloor,0,0,384,288);
+ if(battle.hasRemains)ctx.drawImage(battle.restFloor,0,0,384,288);
  for(const part of battle.limbs)if(!part.fixed&&!onBridge(part.x,part.y)){drawDropped(part);if(battle.time-part.at>1.3){mark(()=>drawDropped(part),battle.restFloor);part.fixed=true}}
  for(const body of battle.bodies)if(!body.stained&&!onBridge(body.x,body.y))drawResting(body,battle.time-body.at);
- // Only a shadow or stain on the floor is cut by the foreground silhouette.
- ctx.save();ctx.globalCompositeOperation='destination-out';ctx.drawImage(stencil,0,0,384,288);
- ctx.globalCompositeOperation='destination-over';ctx.drawImage(factory,0,0,384,288);ctx.restore();
- withCanvas(decals,()=>{
-   ctx.drawImage(battle.paint,0,0);
-   ctx.scale(3,3);
-   for(const group of battle.particles)for(const p of group.drops)wetSurface(p,battle.time-group.at);
-   ctx.globalCompositeOperation='destination-in';ctx.drawImage(stencil,0,0,384,288);
- });
- ctx.save();ctx.globalAlpha=.89;ctx.drawImage(decals,0,0,384,288);ctx.restore();
+ if(battle.hasMarks||battle.hasRemains||battle.particles.length||battle.limbs.length||battle.bodies.length){
+   // Cut the moving floor layer using exactly the same equipment silhouette.
+   ctx.save();ctx.globalCompositeOperation='destination-out';ctx.drawImage(stencil,0,0,384,288);
+   ctx.globalCompositeOperation='destination-over';ctx.drawImage(factory,0,0,384,288);ctx.restore();
+ }else ctx.drawImage(factory,0,0,384,288);
+ if(battle.hasPaint||freshPaint){
+   if(freshPaint||!battle.decalReady){
+     withCanvas(decals,()=>{
+       if(battle.hasPaint)ctx.drawImage(battle.paint,0,0);
+       ctx.scale(3,3);
+       if(freshPaint)for(const group of battle.particles)for(const p of group.drops)wetSurface(p,battle.time-group.at);
+       ctx.globalCompositeOperation='destination-in';ctx.drawImage(stencil,0,0,384,288);
+     });
+     battle.decalReady=!freshPaint;
+   }
+   ctx.save();ctx.globalAlpha=.89;ctx.drawImage(decals,0,0,384,288);ctx.restore();
+ }
  // The standing silhouette can overlap a machine in front. As it falls, its floor projection takes over.
  for(const body of battle.bodies)if(!body.stained&&(aheadOfMask(body)||inFrontOfSteps(body))){
     const age=battle.time-body.at;
@@ -8851,14 +8893,18 @@ function deadFrame(b,dir){
 }
 // Mask only this sprite. Repainting an entire machine rectangle used to
 // erase the settled bridge layer each time anyone passed behind the belt.
-const actorTile=makeCanvas(384,384);
+const actorTile=makeCanvas(384,384),npcTile=makeCanvas(180,180);
 function liveActor(a){
  const {x,y}=a;
  if(onBridge(x,y)){a.draw();return}
- const front=solids.filter(o=>o.name!=='bridge'&&x>=o.x0-17&&x<=o.x1+17&&y<=o.y0+2&&y>=o.y0-18);
- if(!front.length){a.draw();return}
- const left=Math.round(x)-64,top=Math.round(y)-76;
- withCanvas(actorTile,()=>{
+ let front;
+ for(const o of solids){
+   if(o.name!=='bridge'&&x>=o.x0-17&&x<=o.x1+17&&y<=o.y0+2&&y>=o.y0-18)(front??=[]).push(o);
+ }
+ if(!front){a.draw();return}
+ const tile=a.npc?npcTile:actorTile,size=tile.width/3;
+ const left=Math.round(x)-size/2,top=Math.round(y)-(a.npc?46:76);
+ withCanvas(tile,()=>{
    ctx.scale(3,3);ctx.translate(-left,-top);
    ctx.save();a.draw();ctx.restore();
    ctx.beginPath();
@@ -8866,7 +8912,7 @@ function liveActor(a){
    ctx.clip();ctx.globalCompositeOperation='destination-out';
    ctx.drawImage(stencil,0,0,384,288)
  });
- ctx.drawImage(actorTile,left,top,128,128)
+ ctx.drawImage(tile,left,top,size,size)
 }
 
 
@@ -9309,7 +9355,7 @@ function drawHero(h,arm){
 }
 function drawEnemy(z){
   const x=sceneX(z),y=sceneY(z)-liftAt(z.x,z.y),age=battle.time-z.swingAt;
-  contactShadow(x,y,z.missingLeg?9:6);paintLive(z,x,y,age);flameOnZombie(z,x,y);coatFoam(z,x,y);
+  contactShadow(x,y,z.missingLeg?9:6);paintLive(z,x,y);flameOnZombie(z,x,y);coatFoam(z,x,y);
   const ownHit=battle.time-(z.playerHitAt??-5);
   if(ownHit<1.38){
     const top=y-(z.missingLeg?23:30);
@@ -9372,7 +9418,7 @@ function drawBattle(){
   for(const spot of battle.fires)drawFirePatch(spot,battle.time);shotLight(false);
   drawSoap();
   const actors=battle.heroes.map(h=>({x:h.x,y:h.y,draw:()=>drawHero(h,arms)}));
-  for(const z of battle.enemies)actors.push({x:sceneX(z),y:sceneY(z),draw:()=>drawEnemy(z)});
+  for(const z of battle.enemies)actors.push({x:sceneX(z),y:sceneY(z),npc:true,draw:()=>drawEnemy(z)});
   wallSprites(actors);
   actors.sort((a,b)=>a.y-b.y);
   for(const actor of actors)liveActor(actor);
@@ -9440,19 +9486,19 @@ function refreshBattleHud(){
     }
   }
   const complete=battle.phase==='won'||battle.phase==='lost';
-  dom('zombi-skip').hidden=battle.phase!=='intermission';
-  dom('zombi-exit').textContent=complete?'К следующей смене':'Вернуться в цех';
-  dom('zombi-pause').disabled=complete;
-  dom('zombi-shop-button').disabled=paused;
-  dom('zombi-skip').disabled=paused;
-  dom('zombi-shop-button').hidden=battle.phase!=='intermission';
+  showValue(dom('zombi-skip'),'hidden',battle.phase!=='intermission');
+  showValue(dom('zombi-exit'),'textContent',complete?'К следующей смене':'Вернуться в цех');
+  showValue(dom('zombi-pause'),'disabled',complete);
+  showValue(dom('zombi-shop-button'),'disabled',paused);
+  showValue(dom('zombi-skip'),'disabled',paused);
+  showValue(dom('zombi-shop-button'),'hidden',battle.phase!=='intermission');
   const q=member(1);
       const hits=battle.phase==='intermission'&&battle.lastRecap?'Победы · '+battle.lastRecap:
         q?.hp&&battle.fenya.hp?(battle.escort?'Муся рядом · E — в патруль':'Муся в патруле · E — за Феней'):'Попадания Фени · '+battle.fenyaHits;
   if(dom('zombi-hits').textContent!==hits)dom('zombi-hits').textContent=hits;
-  dom('zombi-skip').textContent=battle.wave===waveLimit?'К итогам':'Начать следующую волну';
+  showValue(dom('zombi-skip'),'textContent',battle.wave===waveLimit?'К итогам':'Начать следующую волну');
   const heat=dom('zombi-heat');
-  heat.hidden=battle.equipped!=='machine';heat.textContent=battle.time<battle.overheatUntil?'Пулемёт остывает':'Нагрев · '+Math.round(battle.heat*100)+'%';
+  showValue(heat,'hidden',battle.equipped!=='machine');showValue(heat,'textContent',battle.time<battle.overheatUntil?'Пулемёт остывает':'Нагрев · '+Math.round(battle.heat*100)+'%');
   const coins=asCoins(battle.coins),equipment=byWeapon[battle.equipped].name;
   if(dom('zombi-equipped').textContent!==equipment)dom('zombi-equipped').textContent=equipment;
   if(dom('zombi-coins').textContent!==coins)dom('zombi-coins').textContent=coins;
@@ -9518,7 +9564,7 @@ function battleCaptions(){
  const info=dom('zombi-hint');
  if(info.textContent!==hint)info.textContent=hint;
  const box=dom('zombi-banner');
- box.hidden=!title||opacity<=0;
+ showValue(box,'hidden',!title||opacity<=0);
  if(!box.hidden){
    const head=box.querySelector('strong'),sub=box.querySelector('small');
    if(head.textContent!==title)head.textContent=title;
@@ -9528,15 +9574,19 @@ function battleCaptions(){
 }
 function renderDemo(){
  if(!active)return;
+ const [sx,sy]=lens();
+ if(!sx&&!sy&&battle.phase!=='countdown'){
+   withCanvas(playCanvas,()=>{ctx.scale(3,3);drawBattle()});
+ }else{
  withCanvas(stageBuffer,()=>{ctx.scale(3,3);drawBattle()});
  withCanvas(playCanvas,()=>{
-   const [sx,sy]=lens();
    ctx.fillStyle='#242438';ctx.fillRect(0,0,playCanvas.width,playCanvas.height);
    ctx.drawImage(stageBuffer,sx,sy);
    if(battle.phase==='countdown'&&battle.phaseTime<.72){
      ctx.globalAlpha=1-ease(battle.phaseTime/.72);ctx.drawImage(canvas,0,0)
    }
  });
+ }
  refreshBattleHud();battleCaptions()
 }
 
@@ -9563,6 +9613,7 @@ function piles(){
  })
 }
 function remap(){
+ navFields.clear();
  const b=battle;
  occupied.fill(0);clearance.fill(0);navOpen.set(floorNodes);
  for(const [i,w] of b.walls.entries()){
@@ -10904,7 +10955,7 @@ function tick(){
  if(!resumable)return;
  if(writePending||save.started&&performance.now()-last>1500&&!menuOpen())saveShift();
  logButton();const blocked=!save.started||!!state.truck||!!state.report||shiftCurtainActive()||state.arrival;
- for(const id of ['mg-end','mg-open'])dom(id).disabled=blocked;
+ for(const id of ['mg-end','mg-open'])showValue(dom(id),'disabled',!!blocked);
  
 }
 function restore(source=saveKey){
@@ -12087,7 +12138,7 @@ function reconcile(){
 }
 function logButton(){
  const b=dom('mg-log');
- b.disabled=!save.started||!!state.truck||!!state.report||shiftCurtainActive()||state.arrival;
+ showValue(b,'disabled',!save.started||!!state.truck||!!state.report||shiftCurtainActive()||!!state.arrival);
  const caption=offerLive()?'Самокот · '+Math.ceil(L().expiry-state.clock)+' с [L]':L().kind==='urgent'?'Срочно · '+Math.ceil(secs())+' с [L]':'WMS · L';
  if(b.textContent!==caption)b.textContent=caption;
  b.classList.toggle('urgent',offerLive()||L().kind==='urgent');
